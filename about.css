@@ -13,7 +13,6 @@
 .end>.wrap:first-child{padding-block:clamp(84px,11*var(--u),200px) clamp(50px,6*var(--u),110px)}
 .about .row{gap:12px;margin-top:clamp(22px,2.4*var(--u),44px)}
 .about .view.word{position:relative;inset:auto;width:min(62%,1100px);height:auto}
-#nav nav a[aria-current]{color:var(--hot)}#nav.inv nav a[aria-current]{color:#FFB996}
 
 .nogl #trip{height:auto;padding:calc(var(--nav) + 30px) var(--gut) 50px}.nogl .ride,.nogl .words{position:static;display:block;height:auto;width:auto;max-width:46em}
 .nogl .words .chap{opacity:1;transform:none;margin-bottom:54px}.nogl .words .w{color:var(--ink)}.nogl .words .w p{color:var(--body)}.nogl .words .hint{display:none}

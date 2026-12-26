@@ -22,6 +22,7 @@ p{color:var(--body);max-width:34em;text-wrap:pretty}
 #nav img{height:27px;display:block}#nav .ivory{display:none}
 #nav nav{display:flex;gap:30px;align-items:center;font-size:16px;font-weight:600}
 #nav nav a{text-decoration:none}#nav nav a:not(.btn):hover{color:var(--hot)}
+#nav nav a[aria-current]{color:var(--hot)}#nav.inv nav a[aria-current]{color:#FFB996}
 #nav .btn{min-height:44px;padding:0 20px;font-size:15px}
 #nav.inv{color:#fff}#nav.inv .ink{display:none}#nav.inv .ivory{display:block}#nav.inv .btn{background:#fff;color:var(--ink)}
 

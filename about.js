@@ -5,18 +5,8 @@ const end = $('.view.word'), nav = $('#nav'), trip = $('#trip'), chaps = $$('#tr
 const kit = await scinthKit();
 if (!kit) { document.documentElement.classList.add('nogl'); const paint = () => { const dark = $$('.dark').some(e => { const r = e.getBoundingClientRect(); return r.top < 38 && r.bottom > 38; }); nav.classList.toggle('bar', scrollY > 20); nav.classList.toggle('inv', dark); }; addEventListener('scroll', paint, { passive: true }); paint(); return; }
 const { T, V, R, surface, P, M, add, box, cyl, ball, tor, lathe, grp, knurl, screw, vents, leds, plate, paint, face, font, stage, bulb, GADGETS, word } = kit;
-const Z90 = Math.PI / 2, INK = '#2B1732';
-const text = (p, s, w, h, x, y, z, { size = 92, color = INK, rx = 0 } = {}) => face(p, w, h, paint(Math.round(w / h * 144), 144, (c, a, b) => { c.fillStyle = color; c.font = font(700, size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, a / 2, b / 2 + 6); }), x, y, z, rx);
-const hop = (out, a, b, q, up) => { out.lerpVectors(a, b, q); out.y += Math.sin(clamp(q) * Math.PI) * up; return out; };
+const { Z90, INK, text, hop, hole, world, cam, shoot, clear, footer } = dives(kit);
 const photo = new Image(); photo.src = 'neshaa.webp'; await photo.decode().catch(() => {});
-
-// An opening. It paints nothing itself but keeps everything behind it from being painted, so the next world shows through.
-const holeM = new T.MeshBasicMaterial({ colorWrite: false });
-const hole = (p, geo, x = 0, y = 0, z = 0, rx = 0) => { const m = add(p, geo, holeM, x, y, z, rx); m.castShadow = m.receiveShadow = false; m.renderOrder = -10; return m; };
-function world(size, color, o) {
-  const scene = stage(size, o), sky = new T.Mesh(new T.SphereGeometry(400, 24, 16), new T.MeshBasicMaterial({ color, side: T.BackSide, toneMapped: false })); sky.renderOrder = -5; scene.add(sky);
-  return { scene, sky, root: grp(scene), color, light: !o.dark };
-}
 
 // ---------- the pieces ----------
 // a small shop with a door: anyone's business
@@ -126,25 +116,11 @@ const worlds = [
 const LEN = [1.5, 1.6, 1.15, 1.2, 1.3], START = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), TOTAL = LEN.reduce((a, b) => a + b, 0), DIVE = .66, last = worlds.length - 1, CHAP = worlds.map((_, i) => worlds.slice(0, i).reduce((n, w) => n + (w.beats || 1), 0));
 trip.style.height = TOTAL * 145 + 'vh';
 const phase = (i, q) => { const l = q - START[i]; return { a: i ? clamp(.6 + l / .5) : 1, h: i == last ? clamp((l - .2) / (LEN[i] - .25)) : clamp((l / LEN[i] - (i ? .2 : 0)) / (DIVE - (i ? .2 : 0))), e: i == last ? 0 : span(l / LEN[i], DIVE, 1) }; };
-const cam = new T.PerspectiveCamera(24, 1, .04, 1000), U = V(), N = V(), G = V(), Q = new T.Quaternion(), at = V(), P2 = V(), mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-// where the camera is in a world: flying in, standing still beside the words, or going through its opening
-// (seen through an opening, it is centred on that opening)
-function shoot(w, { a, e }, W, H, text, spot) {
-  const tall = W < H, tan = Math.tan(cam.fov * Math.PI / 360), area = tall ? { x: .5, y: (text.nav + text.top) / 2 / H, w: 1, h: Math.max(.2, (text.top - text.nav) / H) } : { x: .705, y: .54, w: .55, h: .84 };
-  cam.aspect = W / H; const d = Math.max(w.size[1] / 2 / tan / area.h, w.size[0] / 2 / tan / cam.aspect / area.w) * (tall ? 1.13 : 1.03), far = Math.exp((1 - Math.sin(a * Z90)) * 1.75);
-  const ax = Math.atan2(w.dir.x, w.dir.z) * (tall ? .7 : 1) + (calm ? 0 : mouse.sx * .1), ay = Math.atan(w.dir.y) + (calm ? 0 : mouse.sy * .04); U.set(Math.sin(ax) * Math.cos(ay), Math.sin(ay), Math.cos(ax) * Math.cos(ay));
-  cam.up.set(0, 1, 0); cam.position.copy(w.look).addScaledVector(U, d * far); at.copy(w.look); let mid = a < 1 ? 1 - ease(span(a, .6, 1)) : 0;
-  if (e > 0) { w.scene.updateMatrixWorld(true); w.gate.getWorldPosition(G); N.set(0, 0, 1).applyQuaternion(w.gate.getWorldQuaternion(Q)); U.copy(cam.position).sub(G); const D0 = U.length(); U.normalize(); const turn = ease(span(e, .05, .7)), D1 = Math.min(w.hh / tan, w.hw / tan / cam.aspect) * .8; U.lerp(N, turn).normalize();
-    cam.position.copy(G).addScaledVector(U, D0 * Math.pow(D1 / D0, e * e * (1.6 - .6 * e))); at.lerp(G, ease(span(e, 0, .45))); mid = ease(span(e, 0, .5)); }
-  cam.lookAt(at); const sx = spot ? spot.x : (area.x - .5) * W * (1 - mid), sy = spot ? spot.y : (area.y - .5) * H * (1 - mid); cam.setViewOffset(W, H, -sx, -sy, W, H); cam.updateMatrixWorld();
-}
-
-const wordV = word(end), wordCam = new T.PerspectiveCamera(6, 1, .1, 200), cv = $('#gl'), foot = $('.end');
+const cv = $('#gl'), P2 = V();
 let W = 0, H = 0, before = performance.now(), run = true, q = -1, seen = -1, room = { nav: 70, top: 0 };
 function frame(now) {
   const dt = clamp((now - before) / 1000, 0, .05), t = now / 1000; before = now; if (cv.clientWidth != W || cv.clientHeight != H) { W = cv.clientWidth; H = cv.clientHeight; R.setSize(W, H, false); }
-  mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06; R.setScissor(0, 0, W, H); R.setViewport(0, 0, W, H); R.setClearColor(0, 0); R.autoClear = true; R.clear(); R.autoClear = false;
+  clear(W, H);
   const r = trip.getBoundingClientRect(), VH = innerHeight, want = clamp(-r.top / (r.height - VH)) * (TOTAL - .0001); if (q < 0 || calm || r.bottom < 0) q = want; q += (want - q) * Math.min(1, dt * 7);
   let i = 0; while (i < last && q >= START[i + 1]) i++; const w = worlds[i], ph = phase(i, q);
   if (calm && ph.e > 0) { ph.e = 0; ph.h = 1; } if (calm) ph.a = 1;
@@ -157,8 +133,7 @@ function frame(now) {
     if (open) { const p2 = { a: ph.e * .6, h: 0, e: 0 }; nx.update(t, dt, p2); shoot(w, ph, W, VH, room); w.scene.updateMatrixWorld(true); w.gate.getWorldPosition(P2).project(cam); const near = ease(span(ph.e, .75, 1)); shoot(nx, p2, W, VH, room, { x: P2.x * W / 2 * (1 - near), y: -P2.y * VH / 2 * (1 - near) }); R.clearDepth(); if (nx.gate) nx.gate.visible = false; R.render(nx.scene, cam); }
     shoot(w, ph, W, VH, room); R.clearDepth(); R.render(w.scene, cam);
   }
-  const e = end.getBoundingClientRect(); if (e.top < H && e.bottom > 0) { wordV.update(t, dt); const c = wordCam, tan = Math.tan(3 * Math.PI / 180); c.aspect = e.width / e.height; const d = Math.max(wordV.size[1] / 2 / tan, wordV.size[0] / 2 / tan / c.aspect) * 1.06, a = calm ? 0 : mouse.sx * wordV.sway, y = Math.atan(wordV.dir.y) + (calm ? 0 : mouse.sy * wordV.sway * .4); c.position.set(Math.sin(a) * Math.cos(y), Math.sin(y), Math.cos(a) * Math.cos(y)).multiplyScalar(d).add(wordV.look); c.lookAt(wordV.look); c.updateMatrixWorld();
-    const m = Math.min(260, e.height * .5), s = foot.getBoundingClientRect(), top = Math.max(0, e.top - m, s.top), bot = Math.min(H, e.bottom + m, s.bottom); if (bot > top) { c.setViewOffset(e.width, e.height, -m, -m, e.width + 2 * m, e.height + 2 * m); R.setViewport(e.left - m, H - e.bottom - m, e.width + 2 * m, e.height + 2 * m); R.setScissor(0, H - bot, W, bot - top); R.clearDepth(); R.render(wordV.scene, c); c.clearViewOffset(); } }
+  footer(t, dt, W, H);
   const inTrip = r.bottom > 38, face = ph.e > .86 && worlds[i + 1] ? worlds[i + 1] : w; nav.classList.toggle('bar', !inTrip); nav.classList.toggle('clear', inTrip && ph.e > .12); nav.classList.toggle('inv', !inTrip || !face.light); 
   if (run) requestAnimationFrame(frame);
 }
