@@ -1,5 +1,5 @@
-/* the About page: one long scroll through nine 3D worlds (about.js), then the closing question */
-#trip{position:relative;height:1400vh}
+/* the About page: one long scroll through five 3D worlds (about.js), then the closing question */
+#trip{position:relative;height:980vh}
 .ride{position:sticky;top:0;height:100vh;height:100svh;z-index:2;overflow:clip}
 .words{position:absolute;left:var(--gut);top:var(--nav);bottom:4vh;width:min(36%,40*var(--u));display:grid;align-items:center}
 .words .chap{grid-area:1/1;opacity:0;visibility:visible;transform:translateY(22px);transition:opacity .28s,transform .28s}
