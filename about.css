@@ -1,5 +1,5 @@
-/* the About page: one long scroll through seven 3D worlds (about.js), then the closing question */
-#trip{position:relative;height:1130vh}
+/* the About page: one long scroll through nine 3D worlds (about.js), then the closing question */
+#trip{position:relative;height:1400vh}
 .ride{position:sticky;top:0;height:100vh;height:100svh;z-index:2;overflow:clip}
 .words{position:absolute;left:var(--gut);top:var(--nav);bottom:4vh;width:min(36%,40*var(--u));display:grid;align-items:center}
 .words .chap{grid-area:1/1;opacity:0;visibility:visible;transform:translateY(22px);transition:opacity .28s,transform .28s}
@@ -7,7 +7,7 @@
 .words .w,.words .w p{color:#fff}
 .about h1,.about h2{font-size:clamp(30px,4.1*var(--u),90px)}
 .words p{font-size:clamp(16px,1.2*var(--u),21px);margin-top:clamp(16px,1.8*var(--u),34px)}
-.words .hint{font-size:clamp(23px,1.9*var(--u),34px);color:var(--hot)}
+.words .w .hint{color:#FF9A6B}.words .hint{font-size:clamp(23px,1.9*var(--u),34px);color:var(--hot)}
 .flat{display:none}
 .end{position:relative}
 .end>.wrap:first-child{padding-block:clamp(84px,11*var(--u),200px) clamp(50px,6*var(--u),110px)}
