@@ -5,15 +5,18 @@ const typed = () => note.value.trim().replace(/\s+/g, ' ');
 let T3D = null, sent = 0; // T3D: set once the 3D is running
 const desk = booking({
   letter: () => typed() ? `Hi Neshaa, ${typed()}` : 'Hi Neshaa, I found you through your website.',
-  move(n, apply) { sent = 0; const words = () => { apply(); email.hidden = n != 4; email.href = mail.href; call.classList.toggle('post', n == 4); }; T3D ? T3D.go(n, words) : (words(), call.classList.toggle('in', true)); },
+  move(n, apply) { sent = 0; const words = () => { apply(); email.hidden = n != 4; email.href = mail.href; call.classList.toggle('post', n == 4); }; T3D ? T3D.go(n, words) : (words(), call.classList.add('in', 'flat')); },
 });
 note.addEventListener('input', () => { desk.writeAsk(); email.href = mail.href; sent = 0; T3D?.write(typed()); });
 book.addEventListener('click', e => { if (desk.step == 0) { e.preventDefault(); desk.show(4); } else if (desk.step == 4) sent = 1; });
 email.addEventListener('click', () => { sent = 1; });
 $('#quick').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (desk.step == 4) desk.show(0); if (desk.step == 0) swap.click(); });
 
+// contact.html#time opens on the times and contact.html#message on the letter, so buttons on the other pages lead straight there
+const arrive = () => { if (desk.step == 0) ({ '#time': swap, '#message': book })[location.hash]?.click(); };
+addEventListener('hashchange', arrive);
 const kit = await scinthKit();
-if (!kit) { document.documentElement.classList.add('nogl'); call.classList.add('in'); nav.classList.add('inv'); addEventListener('scroll', () => nav.classList.toggle('bar', scrollY > 20), { passive: true }); return; }
+if (!kit) { arrive(); document.documentElement.classList.add('nogl'); call.classList.add('in'); nav.classList.add('inv'); addEventListener('scroll', () => nav.classList.toggle('bar', scrollY > 20), { passive: true }); return; }
 const { T, V, R, surface, P, M, add, box, cyl, ball, tor, grp, knurl, screw, vents, leds, plate, paint, face, font, bulb } = kit;
 const { Z90, INK, text, hop, hole, world, cam, shoot, clear, footer } = dives(kit);
 await Promise.all([document.fonts.load('600 60px Caveat'), document.fonts.load('700 60px Manrope')]).catch(() => {});
@@ -84,6 +87,9 @@ const goal = { room: 'days', inside: 0 };
 T3D = { write: v => letter.write(v), go(n, words) {
   const inside = n ? 1.6 : 0, room = n == 4 ? 'post' : 'days'; if (inside == goal.inside && (!n || room == goal.room) && !then) { words(); return; }
   goal.inside = inside; if (n) goal.room = room; then = words; hush = .16; call.classList.add('fly'); call.classList.remove('hand'); front.hover = ''; } };
+// someone pressed a button before the 3D was ready: start in that room
+if (desk.step) { goal.room = way = desk.step == 4 ? 'post' : 'days'; goal.inside = to = at = 1.6; t0 = 1; } call.classList.remove('flat');
+setTimeout(arrive, calm ? 0 : 900);
 letter.write(typed());
 // the letterbox and the calendar can be pressed too
 const near = e => { if (at || to || e.target.closest('.txt')) return ''; let best = '', d0 = .13; for (const k in front.spots) { front.spots[k].getWorldPosition(P2).project(seat); const d = Math.hypot((P2.x - (e.clientX / innerWidth * 2 - 1)) * innerWidth, (P2.y + (e.clientY + scrollY) / innerHeight * 2 - 1) * innerHeight) / Math.max(innerWidth, innerHeight) / 2; if (d < d0) { d0 = d; best = k; } } return best; }, seat = cam.clone();
