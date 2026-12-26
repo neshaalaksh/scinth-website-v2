@@ -10,6 +10,25 @@ const STEPS = ['Customers to talk to', 'Things to follow up', 'Numbers to make s
 $('#steps').innerHTML = STEPS.map(s => `<li>${s}</li>`).join('');
 const stepEls = $$('#steps li');
 
+// the last question: what you tap and type goes into the message. This part works without 3D too, so it comes first.
+const picks = $('#picks'), chosen = new Set(), book = $('#book'), mail = $('#mail'), note = $('#note'), when = { day: null, time: null }, ask = { way: 0 };
+// the next five working days, by the calendar in India
+const days = (() => { const d = new Date(Date.now() + 5.5 * 36e5), out = []; while (out.length < 5) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) out.push(new Date(d)); } return out; })(), dayText = (d, o) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+const SLOTS = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+function writeAsk() {
+  const l = [...chosen].sort((a, b) => a - b).map(k => STEPS[k].toLowerCase()), list = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0], call = ask.way == 1, set = when.day && when.time, extra = note.value.trim();
+  const text = [call && set ? `Hi Neshaa, can we do a free call on ${dayText(when.day, { weekday: 'long', day: 'numeric', month: 'long' })} at ${when.time} (India time)?` : 'Hi Neshaa, I found you through your website.', l.length ? `On my plate right now: ${list}.` : '', call ? '' : extra].filter(Boolean).join(' ');
+  const ready = !call || set; for (const [a, to] of [[book, 'https://wa.me/919790022742?text='], [mail, 'mailto:neshaa@scinth.co?subject=' + encodeURIComponent(call ? 'A free call' : 'Hello from your website') + '&body=']]) { if (ready) { a.href = to + encodeURIComponent(text); a.removeAttribute('aria-disabled'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); } }
+  book.textContent = !call ? 'Send it on WhatsApp' : set ? `Ask for ${dayText(when.day, { weekday: 'short', day: 'numeric', month: 'short' })}, ${when.time}` : 'Pick a day and a time';
+}
+STEPS.slice(0, -1).forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-pressed', 'false'); picks.append(b);
+  b.addEventListener('click', () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.setAttribute('aria-pressed', chosen.has(i)); writeAsk(); }); });
+const choose = (box, items, label, set) => items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.append(...label(it)); b.setAttribute('aria-pressed', 'false'); box.append(b); b.addEventListener('click', () => { [...box.children].forEach(o => o.setAttribute('aria-pressed', o == b)); set(it); writeAsk(); }); });
+choose($('#days'), days, d => { const i = document.createElement('i'); i.textContent = dayText(d, { weekday: 'short' }); return [i, dayText(d, { day: 'numeric', month: 'short' })]; }, d => { when.day = d; });
+choose($('#times'), SLOTS, t => [t], t => { when.time = t; });
+$$('#ways button').forEach((b, i) => b.addEventListener('click', () => { ask.way = i; $$('#ways button').forEach((o, j) => { o.classList.toggle('on', j == i); o.setAttribute('aria-pressed', j == i); }); $$('.way').forEach((w, j) => w.classList.toggle('on', j == i)); writeAsk(); }));
+note.addEventListener('input', writeAsk); writeAsk();
+
 await Promise.race([Promise.all(['700 40px Manrope', '600 40px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
 const T = T3, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -510,13 +529,7 @@ S.dial = () => {
     const want = calm ? 0 : (i - 1) * -.09; root.rotation.y += (want - root.rotation.y) * Math.min(1, dt * 3); root.updateMatrixWorld(); C.getWorldPosition(centre); } }, { room: core, gate: C, hw: .74, far: z => lerp(8, .42, z ** .55) + .1, lift: .7, show: [.015, .08] });
 };
 
-// the last question: every tap lands a ball by the bulb, lights it a little more and goes into the message
-const picks = $('#picks'), chosen = new Set(), book = $('#book');
-STEPS.slice(0, -1).forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-pressed', 'false'); picks.append(b);
-  b.addEventListener('click', () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.setAttribute('aria-pressed', chosen.has(i));
-    const l = [...chosen].sort().map(k => STEPS[k].toLowerCase()), list = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
-    book.href = 'https://wa.me/919790022742' + (l.length ? '?text=' + encodeURIComponent(`Hi Neshaa, I'd like to book a free call. On my plate right now: ${list}.`) : ''); }); });
-
+// the last screen's machine: every tap lands a ball by the bulb
 S.bulb = () => {
   const scene = stage(5, { dark: true }), root = grp(scene); plate(root, 3.7, 3.1, .32, .6); add(root, knurl(.98, .2, 60, .03), M.dark, 0, .46); add(root, tor(.9, .04), M.chrome, 0, .57, 0, Math.PI / 2); vents(root, -1.25, .33, 1.615, 9, .1); leds(root, 1.05, .34, 1.615);
   add(root, tor(1.28, .035), M.chrome, 0, .45, 0, Math.PI / 2);
@@ -527,6 +540,18 @@ S.bulb = () => {
   return { scene, look: V(0, 2.0, 0), size: [4.9, 5.1], dir: V(.3, .3, 1), sway: .2, update(t, dt, p) {
     balls.forEach((m, i) => { const want = chosen.size > i, u = m.userData; u.h = want ? Math.min(1, u.h + dt * 2.4) : Math.max(0, u.h - dt * 4); m.visible = u.h > 0; const d = u.h, y = d < .6 ? 1 - (d / .6) ** 2 : Math.sin((d - .6) / .4 * Math.PI) * .1; m.position.y = .64 + y * 2.4; m.scale.setScalar(Math.min(1, d * 3 + .01)); });
     const g = p > .25 ? .5 + Math.min(.5, chosen.size * .125) : .08; v += (g - v) * Math.min(1, dt * 4); b.userData.lit(v * (.95 + Math.sin(t * 2.2) * .05)); } };
+};
+
+// the big name at the very end: letters come up as you reach them, and the machine's ball lands as the dot on the i
+S.word = el => {
+  const scene = stage(7, { dark: true }), mat = surface(P('#4A2A4C', { roughness: .5 }), { speck: .2, bump: .008, smudge: .3, scale: .8 }), DOT = [-1.412, 2.694, 0.334];
+  const letters = ['M-4.726 0.812C-4.91 0.839 -5.061 0.909 -5.178 1.024C-5.295 1.139 -5.354 1.281 -5.354 1.452C-5.354 1.569 -5.319 1.674 -5.25 1.766C-5.181 1.858 -5.095 1.931 -4.992 1.984C-4.889 2.037 -4.789 2.064 -4.69 2.064C-4.434 2.064 -4.233 1.959 -4.086 1.748L-4.494 1.452C-4.521 1.476 -4.549 1.496 -4.578 1.512C-4.607 1.528 -4.641 1.536 -4.678 1.536C-4.715 1.536 -4.745 1.526 -4.766 1.506C-4.787 1.486 -4.798 1.461 -4.798 1.432C-4.798 1.397 -4.783 1.37 -4.752 1.35C-4.721 1.33 -4.665 1.315 -4.582 1.304C-4.395 1.28 -4.239 1.217 -4.114 1.114C-3.989 1.011 -3.926 0.856 -3.926 0.648C-3.926 0.512 -3.961 0.392 -4.03 0.288C-4.099 0.184 -4.192 0.103 -4.308 0.044C-4.424 -0.015 -4.555 -0.044 -4.702 -0.044C-4.851 -0.044 -4.983 -0.018 -5.096 0.034C-5.209 0.086 -5.31 0.161 -5.398 0.26L-4.918 0.608C-4.862 0.549 -4.789 0.52 -4.698 0.52C-4.645 0.52 -4.606 0.533 -4.582 0.56C-4.558 0.587 -4.546 0.619 -4.546 0.656C-4.546 0.696 -4.56 0.729 -4.588 0.756C-4.616 0.783 -4.662 0.801 -4.726 0.812', 'M-2.394 0.928L-1.81 0.928C-1.823 0.749 -1.879 0.586 -1.978 0.438C-2.077 0.29 -2.204 0.173 -2.36 0.086C-2.516 -0.001 -2.687 -0.044 -2.874 -0.044C-3.018 -0.044 -3.153 -0.017 -3.28 0.038C-3.407 0.093 -3.518 0.169 -3.614 0.266C-3.71 0.363 -3.785 0.475 -3.84 0.602C-3.895 0.729 -3.922 0.864 -3.922 1.008C-3.922 1.203 -3.875 1.38 -3.78 1.54C-3.685 1.7 -3.559 1.827 -3.4 1.922C-3.241 2.017 -3.066 2.064 -2.874 2.064C-2.709 2.064 -2.554 2.028 -2.41 1.956C-2.266 1.884 -2.145 1.788 -2.046 1.668L-2.498 1.316C-2.549 1.383 -2.607 1.429 -2.672 1.456C-2.737 1.483 -2.805 1.496 -2.874 1.496C-3.005 1.496 -3.116 1.45 -3.208 1.358C-3.3 1.266 -3.346 1.149 -3.346 1.008C-3.346 0.864 -3.3 0.747 -3.208 0.656C-3.116 0.565 -3.005 0.52 -2.874 0.52C-2.749 0.52 -2.642 0.557 -2.554 0.632C-2.466 0.707 -2.413 0.805 -2.394 0.928', 'M-1.13 2.02L-1.13 -0L-1.698 -0L-1.698 2.02', 'M1.106 1.008L1.106 -0L0.542 -0L0.542 1.008C0.542 1.171 0.501 1.293 0.42 1.374C0.339 1.455 0.239 1.496 0.122 1.496C-0.003 1.496 -0.115 1.455 -0.214 1.374C-0.313 1.293 -0.362 1.171 -0.362 1.008L-0.362 -0L-0.93 -0L-0.93 2.02L-0.362 2.02L-0.362 1.88C-0.306 1.944 -0.226 1.991 -0.122 2.02C-0.018 2.049 0.079 2.064 0.17 2.064C0.354 2.064 0.517 2.017 0.658 1.922C0.799 1.827 0.909 1.7 0.988 1.54C1.067 1.38 1.106 1.203 1.106 1.008', 'M2.462 1.496L1.982 1.496L1.982 0.852C1.982 0.737 2.027 0.653 2.118 0.6C2.209 0.547 2.319 0.52 2.45 0.52L2.45 -0.044C2.25 -0.044 2.072 -0.007 1.916 0.066C1.76 0.139 1.637 0.243 1.548 0.376C1.459 0.509 1.414 0.663 1.414 0.836L1.414 1.496L1.11 1.496L1.11 2.02L1.414 2.02L1.414 2.284L1.982 2.696L1.982 2.02L2.462 2.02', 'M4.558 1.008L4.558 -0L3.994 -0L3.994 1.008C3.994 1.171 3.953 1.293 3.872 1.374C3.791 1.455 3.691 1.496 3.574 1.496C3.491 1.496 3.413 1.475 3.338 1.434C3.263 1.393 3.203 1.335 3.158 1.262C3.113 1.189 3.09 1.104 3.09 1.008L3.09 -0L2.522 -0L2.522 2.98L3.09 2.98L3.09 1.876C3.143 1.943 3.223 1.991 3.328 2.02C3.433 2.049 3.531 2.064 3.622 2.064C3.806 2.064 3.968 2.017 4.11 1.922C4.251 1.827 4.361 1.7 4.44 1.54C4.518 1.38 4.558 1.203 4.558 1.008'].map(d => { const s = new T.Shape(); for (const [, k, a] of d.matchAll(/([MLC])([^MLC]+)/g)) s[{ M: 'moveTo', L: 'lineTo', C: 'bezierCurveTo' }[k]](...a.trim().split(' ').map(Number)); return add(scene, new T.ExtrudeGeometry(s, { depth: .7, bevelSize: .035, bevelThickness: .05, bevelSegments: 4, curveSegments: 24 }), mat, 0, 0, -.7); });
+  const dot = add(scene, ball(DOT[2] * .98), M.hot, DOT[0], DOT[1], -.3), glow = new T.PointLight('#FF7A3C', 0, 5); glow.position.set(DOT[0], DOT[1] - .1, 1.1); scene.add(glow);
+  let fall = 0; const bounce = x => x < .3636 ? 7.5625 * x * x : x < .7273 ? 7.5625 * (x -= .5455) * x + .75 : x < .9091 ? 7.5625 * (x -= .8182) * x + .9375 : 7.5625 * (x -= .9545) * x + .9844;
+  return { scene, fov: 6, look: V(-.42, 1.98, 0), size: [9.5, .1], dir: V(0, .12, 1), sway: .22, update(t, dt) {
+    const r = el.getBoundingClientRect(), seen = clamp((innerHeight - r.top) / r.height); fall = calm ? 1 : seen > .7 ? Math.min(1, fall + dt / 1.5) : seen < .15 ? 0 : fall;
+    letters.forEach((l, i) => { l.position.y = calm ? 0 : -(1 - ease(span(seen, i * .05, .62 + i * .05))) * 2.2; });
+    dot.position.y = DOT[1] + (1 - bounce(fall)) * 6; dot.visible = fall > 0; glow.intensity = fall * 5; } };
 };
 
 // ---------- draw loop ----------
@@ -551,7 +576,7 @@ function frame(now) {
     q.views.forEach((e, i) => { e.classList.toggle('on', i == q.i); e.classList.toggle('past', i < q.i); }); }
   for (const v of views) {
     let r = v.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H || !r.width) { if (v.rest) v.ease(9, v.rest()); continue; }
-    const k = v.el.dataset.scene, wi = pWork.views.indexOf(v.el), p = k == 'machine' ? hp : k == 'panel' ? pBuild.p : k == 'dial' ? pHow.p : wi >= 0 ? .16 + .5 * clamp(story(wi) / .36) : clamp((innerHeight - r.top) / (innerHeight + r.height)), res = v.update(t, dt, p), c = v.cam; c.fov = 24;
+    const k = v.el.dataset.scene, wi = pWork.views.indexOf(v.el), p = k == 'machine' ? hp : k == 'panel' ? pBuild.p : k == 'dial' ? pHow.p : wi >= 0 ? .16 + .5 * clamp(story(wi) / .36) : clamp((innerHeight - r.top) / (innerHeight + r.height)), res = v.update(t, dt, p), c = v.cam; c.fov = v.fov || 24;
     if (v.dive) { r.stick = v.el.parentElement.getBoundingClientRect(); r.stick.end = v.el.closest('section').getBoundingClientRect().bottom; r = v.rect(r, v.el); const box = v.el.parentElement; v.room.area = [v.el.offsetTop / r.height, $('.core', box).offsetTop / r.height]; }
     c.aspect = r.width / r.height; const tan = Math.tan(c.fov * Math.PI / 360), d = Math.max(v.size[1] / 2 / tan * (W < H ? v.tall || 1 : 1.06), v.size[0] / 2 / tan / c.aspect * (W < H ? 1.12 : 1.06));
     const a = Math.atan2(v.dir.x, v.dir.z) * (W < H ? .6 : 1) + (calm ? 0 : mouse.sx * v.sway), e = Math.atan(v.dir.y) + (calm ? 0 : mouse.sy * v.sway * .4);

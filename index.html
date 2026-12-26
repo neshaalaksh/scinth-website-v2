@@ -163,18 +163,31 @@
 </section>
 
 
-<section id="call" class="dark">
+<section id="call" class="dark" aria-label="Book a free call">
   <div class="wrap two">
-    <div class="view" data-scene="bulb"></div>
     <div class="txt">
       <h2>What’s on your plate?</h2>
-      <p>Tap it, and we’ll start there. Just starting or years in, the first call is free.</p>
+      <p>Tap what fits. Then just drop a message and we can figure out the logistics later, or pick a time for a call right now. The first call is free.</p>
       <div id="picks" role="group" aria-label="What’s on your plate"></div>
-      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Book a free call on WhatsApp</a></div>
-      <div class="me"><img src="neshaa.webp" alt="Neshaa Laksh" width="64" height="64"><p><b>Neshaa Laksh, founder</b><br>You’ll be talking to me, not a sales team.</p></div>
+      <div class="sw" id="ways" role="group" aria-label="How to reach us"><button type="button" class="on" aria-pressed="true">Drop a message<i>Logistics later</i></button><button type="button" aria-pressed="false">Pick a time<i>For a free call</i></button></div>
+      <div class="panes">
+        <div class="way on"><textarea id="note" rows="2" aria-label="Your message" placeholder="Anything you want to tell us"></textarea></div>
+        <div class="way"><div id="days" role="group" aria-label="Day"></div><div id="times" role="group" aria-label="Time"></div><p>Times are in India time. Neshaa will write back to confirm.</p></div>
+      </div>
+      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Send it on WhatsApp</a><a id="mail" href="mailto:neshaa@scinth.co">or by email</a></div>
+      <div class="me"><img src="neshaa.webp" alt="Neshaa Laksh" width="56" height="56"><p><b>Neshaa Laksh, founder</b><br>You’ll be talking to me, not a sales team.</p></div>
     </div>
+    <div class="view" data-scene="bulb"></div>
   </div>
-  <footer class="wrap"><img src="scinth-logo-ivory.svg" alt="scinth"><span><a href="mailto:neshaa@scinth.co">neshaa@scinth.co</a><a href="https://wa.me/919790022742" target="_blank" rel="noopener">+91 97900 22742</a><a href="https://workspace.scinth.co" target="_blank" rel="noopener">Client Teamspace</a></span></footer>
+  <footer>
+    <div class="wrap cols">
+      <div><p>Contact</p><a href="mailto:neshaa@scinth.co">neshaa@scinth.co</a><a href="https://wa.me/919790022742" target="_blank" rel="noopener">+91 97900 22742</a></div>
+      <div><p>Site</p><a href="#build">What we do</a><a href="#work">Work</a><a href="#how">How we start</a></div>
+      <div><p>Clients</p><a href="https://workspace.scinth.co" target="_blank" rel="noopener">Teamspace</a></div>
+      <div class="last"><p>© 2026 scinth.</p><span>Question what everyone else assumes.</span></div>
+    </div>
+    <div class="view word" data-scene="word" role="img" aria-label="scinth"></div>
+  </footer>
 </section>
 </main>
 <script src="three-lib.js"></script>
