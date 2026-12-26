@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scinth.</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header id="nav">
+  <a href="#top" aria-label="Scinth, home"><img class="ink" src="scinth-logo-ink.svg" alt="scinth"><img class="ivory" src="scinth-logo-ivory.svg" alt=""></a>
+  <nav><a href="#build">What we do</a><a href="#work">Work</a><a class="btn" href="#call">Book a free call</a></nav>
+</header>
+
+<main id="top">
+<section id="hero">
+  <div class="stick">
+    <div class="view" data-scene="machine"><span id="tag"></span></div>
+    <div class="wrap">
+      <div class="state on" id="s0">
+        <h1>It started with one good idea. Now there’s a lot to run.</h1>
+        <p>Scinth is a boutique firm for creative strategy and fast execution. We help you work out what comes first, then we set it up with you.</p>
+        <div class="row"><a class="btn" href="#call">Book a free call</a><span class="hint">Scroll and watch</span></div>
+      </div>
+      <div class="state" id="s1">
+        <div class="count"><b id="num">9</b><span>things on your plate</span></div>
+        <ol id="steps"></ol>
+      </div>
+      <div class="state" id="s2">
+        <h2>Back to what you started it for.</h2>
+        <p>Your customers and your idea stay with you. We help you sort the rest: what matters now, who does it, and what can run by itself.</p>
+        <div class="row"><a class="btn" href="#build">See what we do</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="build" class="dark">
+  <div class="stick">
+    <div class="view" data-scene="panel"></div>
+    <div class="wrap">
+      <p class="ask">So, what do we actually do?</p>
+      <div id="chaps">
+        <div class="chap on">
+          <h2>First, we work out what matters.</h2>
+          <p>We look at everything with you: the people, the money, the tools and the plans. Then we decide what to do now, what can wait and what to drop.</p>
+          <ul><li>A clear picture of where the business stands</li><li>A short list of what comes first</li><li>A second mind on big decisions, like a hire or a new location</li></ul>
+        </div>
+        <div class="chap">
+          <h2>Then, who does what.</h2>
+          <p>We design how work moves through your business, so everything doesn’t come back to you.</p>
+          <ul><li>Roles and responsibilities people can follow</li><li>Who to hire next, and who you don’t need yet</li><li>How orders, bookings and enquiries get handled</li><li>A simple weekly check on what got done</li></ul>
+        </div>
+        <div class="chap">
+          <h2>Then we build what it runs on.</h2>
+          <p>Most firms hand you a plan. We build it too: the website, the software and the tools, all working together.</p>
+          <ul><li>Websites and online booking</li><li>Software made for how you work</li><li>Billing, WhatsApp and your other tools connected</li><li>One place to see your numbers</li></ul>
+        </div>
+        <div class="chap">
+          <h2>And we take the repeat work off everyone.</h2>
+          <p>Some work shouldn’t need a person at all. We use AI for that, and only where it earns its place.</p>
+          <ul><li>Replies, reminders and follow-ups</li><li>Quotes and routine documents</li><li>Information copied from one place to another</li><li>Regular reports</li></ul>
+        </div>
+      </div>
+      <div id="sw" role="group" aria-label="What we do"><button type="button">Strategy</button><button type="button">Operations</button><button type="button">Systems</button><button type="button">AI automation</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="work" aria-label="Our work">
+  <div class="stick">
+    <div class="view" data-scene="orders"></div>
+    <div class="view" data-scene="timer"></div>
+    <div class="view" data-scene="queue"></div>
+    <div class="wrap outer">
+      <div class="chaps">
+        <div class="chap on">
+          <h2>The delivery apps had their customers. Now they do.</h2>
+          <dl><div><dt>Before</dt><dd>Orders came through delivery apps, and the customers stayed there</dd></div></dl>
+          <button type="button" class="hint see">See what we did</button>
+        </div>
+        <div class="chap">
+          <h2>A quote took 30&nbsp;minutes. Now it takes one.</h2>
+          <dl><div><dt>Before</dt><dd>One person spent their whole day making quotes</dd></div></dl>
+          <button type="button" class="hint see">See what we did</button>
+        </div>
+        <div class="chap">
+          <h2>We came for the website. Then we saw the queue.</h2>
+          <dl><div><dt>Before</dt><dd>Long waits around appointments</dd></div></dl>
+          <button type="button" class="hint see">See what we did</button>
+        </div>
+      </div>
+      <div class="sw" role="group" aria-label="Our work"><button type="button">A millet-based restaurant chain</button><button type="button">R.M.H.</button><button type="button">Sree Devi Hospitals</button></div>
+    </div>
+    <div class="wrap core">
+      <p class="slot">A millet-based restaurant chain</p>
+      <div class="chaps">
+        <div class="chap on">
+          <h2>We built three ways to order straight from them.</h2>
+          <dl><div><dt>Instant</dt><dd>For right now</dd></div><div><dt>Scheduled</dt><dd>For a time they pick</dd></div><div><dt>Subscribe</dt><dd>On repeat, no reordering</dd></div><div class="now"><dt>Now</dt><dd>Customers keep coming back, and they keep more of every sale</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2>We put it all into one automated quote.</h2>
+          <dl><div><dt>Goes in</dt><dd>The models and the details</dd></div><div><dt>Comes out</dt><dd>One quote, ready to share</dd></div><div class="now"><dt>Now</dt><dd>Quotes go out right after the call, and deals close faster</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2>We reworked how appointments run.</h2>
+          <dl><div><dt>Also</dt><dd>Built their website</dd></div><div class="now"><dt>Now</dt><dd>Patients wait less, and we’re building the software that runs the hospital</dd></div></dl>
+        </div>
+      </div>
+      <div class="sw" role="group" aria-label="Our work"><button type="button">A millet-based restaurant chain</button><button type="button">R.M.H.</button><button type="button">Sree Devi Hospitals</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-label="How we start">
+  <div class="stick">
+    <div class="view" data-scene="dial"></div>
+    <div class="wrap outer">
+      <div class="chaps">
+        <div class="chap on">
+          <h2><span>Business Diagnostic.</span> Find out what to do first.</h2>
+          <dl><div><dt>Good when</dt><dd>There’s a lot going on and you’re not sure where to begin</dd></div><div><dt>What we do</dt><dd>Go through your whole business with you</dd></div><div><dt>You get</dt><dd>One page: where things stand, what to do first and what can wait</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2><span>Starter Project.</span> Get that first thing done.</h2>
+          <dl><div><dt>Good when</dt><dd>You know what needs doing and want it done properly</dd></div><div><dt>What we do</dt><dd>Agree on a plan with you, then build it in one month</dd></div><div><dt>You get</dt><dd>One finished thing, handed over to your team</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2><span>Partnership.</span> Keep us on for the rest.</h2>
+          <dl><div><dt>Good when</dt><dd>There’s more to do, and you want us there for it</dd></div><div><dt>What we do</dt><dd>Stay on each month, in one of three ways</dd></div><div><dt>You get</dt><dd>People who already know your business</dd></div></dl>
+          <button type="button" id="inside" class="hint see">See all three, inside</button>
+        </div>
+      </div>
+      <div class="sw" role="group" aria-label="How we start"><button type="button">Business Diagnostic<i>Start here</i></button><button type="button">Starter Project<i>1 month</i></button><button type="button">Partnership<i>Monthly</i></button></div>
+      <p class="note">You only take the next step when you’re ready.</p>
+    </div>
+    <div class="wrap core">
+      <p class="slot">Partnership</p>
+      <div class="chaps">
+        <div class="chap on">
+          <h2><span>Advisor.</span> We help you decide.</h2>
+          <dl><div><dt>We</dt><dd>Think it through with you</dd></div><div><dt>Your team</dt><dd>Does the work</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2><span>Builder.</span> We build it and hand it over.</h2>
+          <dl><div><dt>We</dt><dd>Build what you need, ready to use</dd></div><div><dt>Your team</dt><dd>Runs it from there</dd></div></dl>
+        </div>
+        <div class="chap">
+          <h2><span>Embedded Team.</span> We do it for you.</h2>
+          <dl><div><dt>We</dt><dd>Take one part of the business and run it</dd></div><div><dt>Your team</dt><dd>Gets on with everything else</dd></div></dl>
+        </div>
+      </div>
+      <div class="sw" role="group" aria-label="Three kinds of partnership"><button type="button">Advisor</button><button type="button">Builder</button><button type="button">Embedded Team</button></div>
+      <p class="note">Three kinds of partnership. You pick the one you need.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="call" class="dark">
+  <div class="wrap two">
+    <div class="view" data-scene="bulb"></div>
+    <div class="txt">
+      <h2>What’s on your plate?</h2>
+      <p>Tap it, and we’ll start there. Just starting or years in, the first call is free.</p>
+      <div id="picks" role="group" aria-label="What’s on your plate"></div>
+      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Book a free call on WhatsApp</a></div>
+      <div class="me"><img src="neshaa.webp" alt="Neshaa Laksh" width="64" height="64"><p><b>Neshaa Laksh, founder</b><br>You’ll be talking to me, not a sales team.</p></div>
+    </div>
+  </div>
+  <footer class="wrap"><img src="scinth-logo-ivory.svg" alt="scinth"><span><a href="mailto:neshaa@scinth.co">neshaa@scinth.co</a><a href="https://wa.me/919790022742" target="_blank" rel="noopener">+91 97900 22742</a><a href="https://workspace.scinth.co" target="_blank" rel="noopener">Client Teamspace</a></span></footer>
+</section>
+</main>
+<script src="three-lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
