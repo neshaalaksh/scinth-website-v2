@@ -11,23 +11,24 @@ $('#steps').innerHTML = STEPS.map(s => `<li>${s}</li>`).join('');
 const stepEls = $$('#steps li');
 
 // the last question: what you tap and type goes into the message. This part works without 3D too, so it comes first.
-const picks = $('#picks'), chosen = new Set(), book = $('#book'), mail = $('#mail'), note = $('#note'), when = { day: null, time: null }, ask = { way: 0 };
+const picks = $('#picks'), chosen = new Set(), book = $('#book'), swap = $('#swap'), mail = $('#mail'), when = { day: null, time: null }; let calling = false;
 // the next five working days, by the calendar in India
 const days = (() => { const d = new Date(Date.now() + 5.5 * 36e5), out = []; while (out.length < 5) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) out.push(new Date(d)); } return out; })(), dayText = (d, o) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
-const SLOTS = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+const SLOTS = ['10 am', '11:30 am', '2 pm', '3:30 pm', '5 pm'];
 function writeAsk() {
-  const l = [...chosen].sort((a, b) => a - b).map(k => STEPS[k].toLowerCase()), list = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0], call = ask.way == 1, set = when.day && when.time, extra = note.value.trim();
-  const text = [call && set ? `Hi Neshaa, can we do a free call on ${dayText(when.day, { weekday: 'long', day: 'numeric', month: 'long' })} at ${when.time} (India time)?` : 'Hi Neshaa, I found you through your website.', l.length ? `On my plate right now: ${list}.` : '', call ? '' : extra].filter(Boolean).join(' ');
-  const ready = !call || set; for (const [a, to] of [[book, 'https://wa.me/919790022742?text='], [mail, 'mailto:neshaa@scinth.co?subject=' + encodeURIComponent(call ? 'A free call' : 'Hello from your website') + '&body=']]) { if (ready) { a.href = to + encodeURIComponent(text); a.removeAttribute('aria-disabled'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); } }
-  book.textContent = !call ? 'Send it on WhatsApp' : set ? `Ask for ${dayText(when.day, { weekday: 'short', day: 'numeric', month: 'short' })}, ${when.time}` : 'Pick a day and a time';
+  const l = [...chosen].sort((a, b) => a - b).map(k => STEPS[k].toLowerCase()), list = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0], set = when.day && when.time;
+  const text = [calling && set ? `Hi Neshaa, can we do a free call on ${dayText(when.day, { weekday: 'long', day: 'numeric', month: 'long' })} at ${when.time} (India time)?` : 'Hi Neshaa, I found you through your website.', l.length ? `On my plate right now: ${list}.` : ''].filter(Boolean).join(' ');
+  if (!calling || set) { book.href = 'https://wa.me/919790022742?text=' + encodeURIComponent(text); book.removeAttribute('aria-disabled'); } else { book.removeAttribute('href'); book.setAttribute('aria-disabled', 'true'); }
+  mail.href = 'mailto:neshaa@scinth.co?subject=' + encodeURIComponent('Hello from your website') + '&body=' + encodeURIComponent(text);
+  book.textContent = !calling ? 'Drop a message' : set ? `Ask for ${dayText(when.day, { weekday: 'short' })} ${dayText(when.day, { day: 'numeric' })}, ${when.time}` : when.day ? 'Now pick a time' : 'Pick a day'; swap.textContent = calling ? 'Back' : 'Pick a time';
 }
 STEPS.slice(0, -1).forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-pressed', 'false'); picks.append(b);
   b.addEventListener('click', () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.setAttribute('aria-pressed', chosen.has(i)); writeAsk(); }); });
-const choose = (box, items, label, set) => items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.append(...label(it)); b.setAttribute('aria-pressed', 'false'); box.append(b); b.addEventListener('click', () => { [...box.children].forEach(o => o.setAttribute('aria-pressed', o == b)); set(it); writeAsk(); }); });
-choose($('#days'), days, d => { const i = document.createElement('i'); i.textContent = dayText(d, { weekday: 'short' }); return [i, dayText(d, { day: 'numeric', month: 'short' })]; }, d => { when.day = d; });
+const choose = (box, items, label, set) => items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.append(...label(it)); b.setAttribute('aria-pressed', 'false'); box.append(b); b.addEventListener('click', () => { [...box.children].forEach(o => { o.setAttribute('aria-pressed', o == b); o.classList.toggle('on', o == b); }); set(it); writeAsk(); }); });
+choose($('#days'), days, d => { const i = document.createElement('i'), n = document.createElement('b'); i.textContent = dayText(d, { weekday: 'short' }); n.textContent = dayText(d, { day: 'numeric' }); i.setAttribute('aria-label', dayText(d, { weekday: 'long', month: 'long' })); return [i, n]; }, d => { when.day = d; });
 choose($('#times'), SLOTS, t => [t], t => { when.time = t; });
-$$('#ways button').forEach((b, i) => b.addEventListener('click', () => { ask.way = i; $$('#ways button').forEach((o, j) => { o.classList.toggle('on', j == i); o.setAttribute('aria-pressed', j == i); }); $$('.way').forEach((w, j) => w.classList.toggle('on', j == i)); writeAsk(); }));
-note.addEventListener('input', writeAsk); writeAsk();
+swap.addEventListener('click', () => { calling = !calling; $$('#call .chap').forEach((c, i) => c.classList.toggle('on', i == +calling)); writeAsk(); });
+writeAsk();
 
 await Promise.race([Promise.all(['700 40px Manrope', '600 40px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 

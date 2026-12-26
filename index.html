@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=ae1b0142">
+<link rel="stylesheet" href="style.css?v=db19ae7d">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -166,22 +166,27 @@
 <section id="call" class="dark" aria-label="Book a free call">
   <div class="wrap two">
     <div class="txt">
-      <h2>What’s on your plate?</h2>
-      <p>Tap what fits. Then just drop a message and we can figure out the logistics later, or pick a time for a call right now. The first call is free.</p>
-      <div id="picks" role="group" aria-label="What’s on your plate"></div>
-      <div class="sw" id="ways" role="group" aria-label="How to reach us"><button type="button" class="on" aria-pressed="true">Drop a message<i>Logistics later</i></button><button type="button" aria-pressed="false">Pick a time<i>For a free call</i></button></div>
-      <div class="panes">
-        <div class="way on"><textarea id="note" rows="2" aria-label="Your message" placeholder="Anything you want to tell us"></textarea></div>
-        <div class="way"><div id="days" role="group" aria-label="Day"></div><div id="times" role="group" aria-label="Time"></div><p>Times are in India time. Neshaa will write back to confirm.</p></div>
+      <div class="chaps">
+        <div class="chap on">
+          <h2>What’s on your plate?</h2>
+          <p>Tap what fits and drop a message. We can figure out the logistics later. Or pick a time for a call right now.</p>
+          <div id="picks" role="group" aria-label="What’s on your plate"></div>
+        </div>
+        <div class="chap">
+          <h2>When suits you?</h2>
+          <p>The first call is free. Times are in India time, and we’ll write back to confirm.</p>
+          <div class="sw" id="days" role="group" aria-label="Day"></div>
+          <div class="sw" id="times" role="group" aria-label="Time"></div>
+        </div>
       </div>
-      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Send it on WhatsApp</a><a id="mail" href="mailto:neshaa@scinth.co">or by email</a></div>
-      <div class="me"><img src="neshaa.webp" alt="Neshaa Laksh" width="56" height="56"><p><b>Neshaa Laksh, founder</b><br>You’ll be talking to me, not a sales team.</p></div>
+      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Drop a message</a><button type="button" class="btn line" id="swap">Pick a time</button></div>
+      <div class="me"><img src="neshaa.webp" alt="Neshaa Laksh" width="48" height="48"><p>You’ll be talking to me, not a sales team.<br><b>Neshaa Laksh, founder</b></p></div>
     </div>
     <div class="view" data-scene="bulb"></div>
   </div>
   <footer>
     <div class="wrap cols">
-      <div><p>Contact</p><a href="mailto:neshaa@scinth.co">neshaa@scinth.co</a><a href="https://wa.me/919790022742" target="_blank" rel="noopener">+91 97900 22742</a></div>
+      <div><p>Contact</p><a id="mail" href="mailto:neshaa@scinth.co">neshaa@scinth.co</a><a href="https://wa.me/919790022742" target="_blank" rel="noopener">+91 97900 22742</a></div>
       <div><p>Site</p><a href="#build">What we do</a><a href="#work">Work</a><a href="#how">How we start</a></div>
       <div><p>Clients</p><a href="https://workspace.scinth.co" target="_blank" rel="noopener">Teamspace</a></div>
       <div class="last"><p>© 2026 scinth.</p><span>Question what everyone else assumes.</span></div>
@@ -191,6 +196,6 @@
 </section>
 </main>
 <script src="three-lib.js?v=d9787af1"></script>
-<script src="app.js?v=0b84b678"></script>
+<script src="app.js?v=70f86754"></script>
 </body>
 </html>
