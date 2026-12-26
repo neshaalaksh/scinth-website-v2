@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap">
-<link rel="stylesheet" href="style.css?v=94a0baab">
+<link rel="stylesheet" href="style.css?v=0830b4ed">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -174,12 +174,25 @@
         </div>
         <div class="chap">
           <h2>When suits you?</h2>
-          <p>The first call is free. Times are in India time, and we’ll write back to confirm.</p>
+          <p>The first call is free. <span id="zone"></span> <button type="button" id="later" hidden>Later dates</button></p>
           <div class="sw" id="days" role="group" aria-label="Day"></div>
           <div class="sw" id="times" role="group" aria-label="Time"></div>
         </div>
+        <div class="chap">
+          <h2>Where do we send the invite?</h2>
+          <p id="slot"></p>
+          <form id="ask" novalidate>
+            <label>Your name<input name="who" autocomplete="name" required maxlength="80"></label>
+            <label>Your email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          </form>
+        </div>
+        <div class="chap">
+          <h2>You’re booked.</h2>
+          <p id="done"></p>
+        </div>
       </div>
-      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Drop a message</a><button type="button" class="btn line" id="swap">Pick a time</button></div>
+      <p id="say" role="status"></p>
+      <div class="row"><a class="btn light" id="book" href="https://wa.me/919790022742" target="_blank" rel="noopener">Drop a message</a><button type="submit" form="ask" class="btn light" id="go" hidden>Pick a time</button><button type="button" class="btn line" id="swap">Pick a time</button></div>
     </div>
     <div class="view" data-scene="bulb"></div>
   </div>
@@ -195,6 +208,6 @@
 </section>
 </main>
 <script src="three-lib.js?v=d9787af1"></script>
-<script src="app.js?v=70f86754"></script>
+<script src="app.js?v=63ca95e9"></script>
 </body>
 </html>

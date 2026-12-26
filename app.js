@@ -10,24 +10,72 @@ const STEPS = ['Customers to talk to', 'Things to follow up', 'Numbers to make s
 $('#steps').innerHTML = STEPS.map(s => `<li>${s}</li>`).join('');
 const stepEls = $$('#steps li');
 
-// the last question: what you tap and type goes into the message. This part works without 3D too, so it comes first.
-const picks = $('#picks'), chosen = new Set(), book = $('#book'), swap = $('#swap'), mail = $('#mail'), when = { day: null, time: null }; let calling = false;
-// the next five working days, by the calendar in India
-const days = (() => { const d = new Date(Date.now() + 5.5 * 36e5), out = []; while (out.length < 5) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) out.push(new Date(d)); } return out; })(), dayText = (d, o) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
-const SLOTS = ['10 am', '11:30 am', '2 pm', '3:30 pm', '5 pm'];
+// The last screen, one question at a time: what's on your plate, which time, who's coming. Real free times come from Cal.com,
+// and if it can't be reached the same screen asks for the time on WhatsApp instead. This part works without 3D too, so it comes first.
+const CAL = { api: 'https://api.cal.com/v2/', username: 'neshaa-lakshminarayanan-wdjrhm', eventTypeSlug: 'introcall' }, WA = 'https://wa.me/919790022742?text=';
+const picks = $('#picks'), chosen = new Set(), book = $('#book'), go = $('#go'), swap = $('#swap'), later = $('#later'), ask = $('#ask'), say = $('#say'), mail = $('#mail');
+const here = Intl.DateTimeFormat().resolvedOptions().timeZone, india = !here || /^Asia\/(Kolkata|Calcutta)$/.test(here), zone = india ? 'Asia/Kolkata' : here;
+let step = 0, live = false, busy = false, free = [], page = 0, day = null, time = null, loaded = 0, dropped = false;
+const dayText = (d, o) => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }), ymd = t => new Date(t).toISOString().slice(0, 10);
+const timeText = t => { const [h, m] = t.slice(11, 16).split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+const shortWhen = () => `${dayText(day.date, { weekday: 'short' })} ${dayText(day.date, { day: 'numeric' })}, ${timeText(time)}`, longWhen = () => `${dayText(day.date, { weekday: 'long', day: 'numeric', month: 'long' })} at ${timeText(time)}`;
+const onPlate = () => { const l = [...chosen].sort((a, b) => a - b).map(k => STEPS[k].toLowerCase()); return l.length ? `On my plate right now: ${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0]}.` : ''; };
+// without Cal.com: the next five working days, by the calendar in India
+const usual = () => { const d = new Date(Date.now() + 5.5 * 36e5), out = []; while (out.length < 5) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) out.push({ date: ymd(d), times: ['10:00', '11:30', '14:00', '15:30', '17:00'].map(t => ymd(d) + 'T' + t) }); } return out; };
+
 function writeAsk() {
-  const l = [...chosen].sort((a, b) => a - b).map(k => STEPS[k].toLowerCase()), list = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0], set = when.day && when.time;
-  const text = [calling && set ? `Hi Neshaa, can we do a free call on ${dayText(when.day, { weekday: 'long', day: 'numeric', month: 'long' })} at ${when.time} (India time)?` : 'Hi Neshaa, I found you through your website.', l.length ? `On my plate right now: ${list}.` : ''].filter(Boolean).join(' ');
-  if (!calling || set) { book.href = 'https://wa.me/919790022742?text=' + encodeURIComponent(text); book.removeAttribute('aria-disabled'); } else { book.removeAttribute('href'); book.setAttribute('aria-disabled', 'true'); }
-  mail.href = 'mailto:neshaa@scinth.co?subject=' + encodeURIComponent('Hello from your website') + '&body=' + encodeURIComponent(text);
-  book.textContent = !calling ? 'Drop a message' : set ? `Ask for ${dayText(when.day, { weekday: 'short' })} ${dayText(when.day, { day: 'numeric' })}, ${when.time}` : when.day ? 'Now pick a time' : 'Pick a day'; swap.textContent = calling ? 'Back' : 'Pick a time';
+  const set = day && time, asking = step == 1 && !live && set;
+  const text = [asking ? `Hi Neshaa, can we do a free call on ${longWhen()} (India time)?` : 'Hi Neshaa, I found you through your website.', onPlate()].filter(Boolean).join(' ');
+  book.href = WA + encodeURIComponent(text); mail.href = 'mailto:neshaa@scinth.co?subject=' + encodeURIComponent('Hello from your website') + '&body=' + encodeURIComponent(text);
+  book.hidden = !(step == 0 || step == 3 || asking || dropped && step == 2); book.textContent = asking ? 'Ask for ' + shortWhen() : dropped && step == 2 ? 'Send it on WhatsApp' : 'Drop a message';
+  go.hidden = step == 0 || step == 3 || asking || dropped && step == 2; go.disabled = busy || step == 1 && !set;
+  go.textContent = busy ? (step == 1 ? 'Finding free times' : 'Booking your call') : step == 2 ? 'Book the call' : set ? 'Take ' + shortWhen() : 'Pick a time';
+  swap.hidden = step == 3; swap.textContent = step ? 'Back' : 'Pick a time';
+  later.hidden = free.length <= 5; later.textContent = page ? 'Earlier dates' : 'Later dates';
+}
+function show(n) { step = n; say.textContent = ''; dropped = false; $$('#call .chap').forEach((c, i) => c.classList.toggle('on', i == n)); writeAsk(); }
+function options(box, items, on, label, set) {
+  box.replaceChildren(...items.map(it => { const b = document.createElement('button'); b.type = 'button'; b.append(...label(it)); b.setAttribute('aria-pressed', it == on); b.classList.toggle('on', it == on); b.addEventListener('click', () => { set(it); [...box.children].forEach(o => { o.setAttribute('aria-pressed', o == b); o.classList.toggle('on', o == b); }); writeAsk(); }); return b; }));
+}
+const drawTimes = () => options($('#times'), day ? day.times : [], time, t => [timeText(t)], t => { time = t; });
+function drawDays() {
+  options($('#days'), free.slice(page * 5, page * 5 + 5), day, d => { const i = document.createElement('i'), n = document.createElement('b'); i.textContent = dayText(d.date, { weekday: 'short' }); n.textContent = dayText(d.date, { day: 'numeric' }); n.setAttribute('aria-label', dayText(d.date, { day: 'numeric', month: 'long' })); return [i, n]; }, d => { day = d; time = null; drawTimes(); });
+  drawTimes();
+}
+async function cal(path, version, body) {
+  const r = await fetch(CAL.api + path, { method: body ? 'POST' : 'GET', headers: { 'cal-api-version': version, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(body ? 25000 : 9000) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error?.message || 'Cal.com answered ' + r.status), { status: r.status }); return j.data;
+}
+async function findTimes() {
+  if (loaded && Date.now() - loaded < 12e4) return;
+  busy = true; writeAsk();
+  try {
+    const q = new URLSearchParams({ username: CAL.username, eventTypeSlug: CAL.eventTypeSlug, start: ymd(Date.now()), end: ymd(Date.now() + 28 * 864e5), timeZone: zone }), data = await cal('slots?' + q, '2024-09-04');
+    free = Object.keys(data).sort().map(date => ({ date, times: data[date].map(s => s.start) })).filter(d => d.times.length); if (!free.length) throw new Error('no free times'); live = true; loaded = Date.now();
+  } catch (e) { free = usual(); live = false; loaded = 0; }
+  busy = false; page = 0; day = free[0]; time = null; $('#zone').textContent = !live ? 'Times are in India time, and we’ll write back to confirm.' : india ? 'Times are in India time.' : 'Times are in your own time zone.';
+  drawDays(); writeAsk();
+}
+async function bookCall() {
+  const gap = [ask.who, ask.email].find(i => !i.value.trim() || !i.checkValidity());
+  if (gap) { say.textContent = gap == ask.who ? 'What should we call you?' : 'Which email should the invite go to?'; gap.focus({ preventScroll: true }); return; }
+  busy = true; say.textContent = ''; writeAsk(); const note = onPlate(), email = ask.email.value.trim();
+  try {
+    await cal('bookings', '2026-02-25', { username: CAL.username, eventTypeSlug: CAL.eventTypeSlug, start: new Date(time).toISOString(), attendee: { name: ask.who.value.trim(), email, timeZone: zone, language: 'en' }, ...(note && { bookingFieldsResponses: { notes: note } }) });
+    busy = false; $('#done').textContent = `${longWhen()}. The invite and the Google Meet link are on their way to ${email}.`; loaded = 0; show(3);
+  } catch (e) {
+    busy = false;
+    if (/available|already|booked|past/i.test(e.message)) { loaded = 0; show(1); await findTimes(); say.textContent = 'Someone just took that time. Here’s what’s still free.'; }
+    else if (/email/i.test(e.message)) { say.textContent = 'That email doesn’t look right. Could you check it?'; writeAsk(); }
+    else { dropped = true; say.textContent = 'That didn’t go through. Send us the time on WhatsApp and we’ll book it for you.'; writeAsk(); book.href = WA + encodeURIComponent([`Hi Neshaa, can we do a free call on ${longWhen()} (${india ? 'India time' : zone})?`, note].filter(Boolean).join(' ')); }
+  }
 }
 STEPS.slice(0, -1).forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-pressed', 'false'); picks.append(b);
   b.addEventListener('click', () => { chosen.has(i) ? chosen.delete(i) : chosen.add(i); b.setAttribute('aria-pressed', chosen.has(i)); writeAsk(); }); });
-const choose = (box, items, label, set) => items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.append(...label(it)); b.setAttribute('aria-pressed', 'false'); box.append(b); b.addEventListener('click', () => { [...box.children].forEach(o => { o.setAttribute('aria-pressed', o == b); o.classList.toggle('on', o == b); }); set(it); writeAsk(); }); });
-choose($('#days'), days, d => { const i = document.createElement('i'), n = document.createElement('b'); i.textContent = dayText(d, { weekday: 'short' }); n.textContent = dayText(d, { day: 'numeric' }); i.setAttribute('aria-label', dayText(d, { weekday: 'long', month: 'long' })); return [i, n]; }, d => { when.day = d; });
-choose($('#times'), SLOTS, t => [t], t => { when.time = t; });
-swap.addEventListener('click', () => { calling = !calling; $$('#call .chap').forEach((c, i) => c.classList.toggle('on', i == +calling)); writeAsk(); });
+swap.addEventListener('click', () => { if (busy) return; show(step ? step - 1 : 1); if (step == 1) findTimes(); });
+later.addEventListener('click', () => { page = (page + 1) * 5 < free.length ? page + 1 : 0; day = free[page * 5]; time = null; drawDays(); writeAsk(); });
+ask.addEventListener('input', () => { say.textContent = ''; });
+ask.addEventListener('submit', e => { e.preventDefault(); if (busy) return; if (step == 1 && time) { $('#slot').textContent = `${longWhen()}, on Google Meet.`; show(2); if (matchMedia('(pointer:fine)').matches) ask.who.focus({ preventScroll: true }); } else if (step == 2) bookCall(); });
 writeAsk();
 
 await Promise.race([Promise.all(['700 40px Manrope', '600 40px Caveat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
