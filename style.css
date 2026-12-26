@@ -71,7 +71,7 @@ p{color:var(--body);max-width:34em;text-wrap:pretty}
   #steps li{display:none}#steps li.now{display:block}
   .state p,.row{margin-top:14px}.ask{font-size:24px}.chap ul{margin-top:10px}.btn{min-height:44px}
 }
-#build{scroll-margin-top:-74px}
+#build,#how,#call{scroll-margin-top:-74px}
 
 /* ---------- second half: every section is one full screen, like the first ---------- */
 #how .ask,#work .ask{color:var(--hot)!important}
