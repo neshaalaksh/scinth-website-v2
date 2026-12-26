@@ -196,6 +196,7 @@ section:not(.inside)>.stick .core,section:not(.inside)>.stick .core *,.inside .o
   #call .two{display:grid;grid-template:minmax(150px,1fr) auto/minmax(0,1fr);min-height:100svh;padding-top:var(--nav);padding-bottom:var(--foot)}
   #call .two .view{position:relative;inset:auto;grid-area:1/1;width:100%;height:100%}#call .txt{grid-area:2/1;width:100%;min-height:0;padding:0;gap:clamp(8px,1.5vh,18px)}#call h2{font-size:clamp(26px,min(8.1vw,4.6vh),62px)}
   #picks{column-gap:18px;margin-top:clamp(8px,1.4vh,18px)}#picks button{min-height:44px;padding:4px 0;font-size:clamp(13.5px,3.75vw,20px);line-height:1.2;letter-spacing:-.01em}
+  #call #times{row-gap:2px}#call #times button{min-height:clamp(34px,5.2vh,44px)}
   #ask{grid-template-columns:1fr;gap:clamp(6px,1.4vh,18px);margin-top:clamp(8px,1.6vh,20px)}#ask input{min-height:clamp(34px,5.4vh,48px)}
   #call .sw{gap:8px;margin-top:clamp(14px,2.4vh,30px)}#times button{font-size:clamp(13.5px,3.7vw,20px)!important;letter-spacing:-.02em}#days b{font-size:clamp(28px,8vw,54px)}#call .row{margin-top:6px;gap:10px}#call .btn{padding:0 20px;font-size:15.5px}
   .cols{grid-template-columns:1fr 1fr;gap:18px 20px;font-size:clamp(14px,1.9vw,17px)}.cols a{padding:7px 0}.cols .last{grid-column:1/-1}.cols span{max-width:none}.word{width:calc(78% - var(--gut));margin-top:clamp(24px,5vh,60px)}
