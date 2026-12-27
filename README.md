@@ -1,10 +1,11 @@
-# scinth website, test version
+# scinth.co
 
-The new scinth.co, for testing before it goes live. Plain HTML, CSS and JavaScript, no build step: open `index.html` through any web server.
+The scinth website. Plain HTML, CSS and JavaScript, no build step: open `index.html` through any web server. GitHub Pages serves the `main` branch at scinth.co, so a push to `main` is live in about a minute.
 
-- `index.html`: all the words
-- `style.css`: layout, including phones
-- `app.js`: the 3D scenes and scrolling
+- `index.html`, `about.html`, `contact.html`: all the words
+- `style.css`, `about.css`, `contact.css`: layout, including phones
+- `app.js`, `about.js`, `contact.js`: the 3D scenes and scrolling of each page
+- `kit.js`, `dive.js`: the 3D parts the pages share
+- `book.js`: booking a call (Cal.com) and sending a message (WhatsApp, email)
 - `three-lib.js`: the 3D library (three.js), bundled
-
-`index.html` carries a `noindex` tag so search engines skip the test site. Remove it when this goes to scinth.co.
+- `CNAME`: the domain. Keep this file.
